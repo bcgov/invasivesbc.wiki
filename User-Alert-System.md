@@ -1,9 +1,10 @@
 # Prompt System
 The alert system was made to overhaul the MUI `Snackbar` system that has limitations by way of displaying on item. The solution boasts a versatile fix for customizing information while displaying Toasts
 
-## ToC
-2. [Controller](#controller)
-3. [Alerts](#modals)
+## Table of Contents
+
+1. [Controller](#controller)
+2. [Alerts](#modals)
 
 ```mermaid
 ---
