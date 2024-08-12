@@ -2,14 +2,14 @@
 The Prompt System was created to replace built-in browser methods such as `prompt()`, `confirm()`, and `alert()` with a custom-built solution that wasn't thread blocking. 
 
 ## ToC
-1. [Redux](#redux)
-    * [Payloads](#payload)
-2. [Controller](#controller)
-3. [Modals](#modals)
+1. [Controller](#controller)
+2. [Modals](#modals)
     * [Number Input](#number-input)
     * [Confirmation/Boolean](#confirmation--boolean-input)
     * [Date Input](#date-input)
     * [Text](#text-input)
+3. [Redux](#redux)
+    * [Payloads](#payload)
 
 ```mermaid
 ---
