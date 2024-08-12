@@ -1,7 +1,7 @@
 # Prompt System
 The Prompt System was created to replace built-in browser methods such as `prompt()`, `confirm()`, and `alert()` with a custom-built solution that wasn't thread blocking. 
 
-## ToC
+## Table of Contents
 1. [Controller](#controller)
 2. [Modals](#modals)
     * [Number Input](#number-input)
