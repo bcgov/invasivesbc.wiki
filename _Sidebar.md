@@ -10,10 +10,10 @@
 
 [GIS]()
 
-[GPS Draw Tool](GPS-Draw-Tool)
+Tools:
 
-[User Alert System](User-Alert-System)
-
-[User Prompt System](User-Prompt-System)
+- [GPS Draw Tool](GPS-Draw-Tool)
+- [User Alert System](User-Alert-System)
+- [User Prompt System](User-Prompt-System)
 
 [Architecture]()
