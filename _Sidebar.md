@@ -1,4 +1,4 @@
-[HomePage](Home)
+[Home](Home)
 
 [Developer]()
 
