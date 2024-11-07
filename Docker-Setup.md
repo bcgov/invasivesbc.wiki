@@ -1,122 +1,71 @@
-## Overview
 
-This document outlines core functionality of the Map drawing tool that leverages the Users GPS To create GeoShapes. The tool currently supports workflows for Polygons and LineStrings.
 
-```mermaid
----
-  title: Sequence Diagram for GPS Draw Tool
----
-sequenceDiagram
-    actor User
-    participant Frontend
-    participant Redux
-    participant Callback
-User->>Frontend: User Selects draw me tool
-Frontend->>Redux: Dispatch Action Fired
-Redux->>Frontend: new prompt added to Prompt[]
-Frontend->>User: User Prompted for GeoShape
-User->>Frontend: User Selects LineString
-Frontend->>Callback: Callback action performed
-Callback->>Redux: Dispatch action fired
-Redux->>Frontend: Tracking started
-Redux->>Frontend: Alert added to Alert[]
-Frontend->>User: User sees tracking has begun
-loop While user tracking
-  Frontend->>Redux: GPS Fires Update
-  Redux->>Frontend: Coordinate appended, UI Updates
-end
-User->>Frontend: User Stops Tracking
-Frontend->>Redux: Dispatch action fired
-Redux->>Redux: Validation Performed
-alt is errors
-  Redux->>Frontend: Errors pushed to Alert[]
-  Frontend->>User: User sees alert errors
-  User->>Frontend: User Corrects errors, presses Stop Tracking
-  Frontend->>Redux: Dispach Action Fired
-end
-Redux->>Frontend: new prompt added to Prompt[]
-Frontend->>User: User Prompted for buffer radius
-User->>Frontend: User inputs "5 meters"
-Frontend->>Callback: Callback Action performed
-Callback->>Redux: Dispatch action called
-Redux->>Frontend: Shape & UI Updated, Tracking stopped
+# Getting started
 
-```
+> [!TIP]
+> InvasivesBC is Equipped with Docker images to run in local environments. Here is a few small steps to get containers running locally
 
-## Core Functionality
+<img width="1000" alt="Docker Desktop images" src="https://github.com/user-attachments/assets/a3f30139-38de-462b-bdf9-7f1b072ebc09">
 
-- **Shape Selection:** Users initiate the drawing process by selecting the Track me Button followed by the Draw Type (Polygon or Linestring) from a prompt
+*[ Fig 1. Docker images running ]*
 
-- **GPS Data Collection:** Once a shape is chosen, the tool begins collecting the GPS Coordinates, storing them in an array. These coordinates are continuously plotted on the map to provide real-time visual feedback
+## Populating .env / Running Docker
 
-- **Shape Completion:** Users finalize the shape by toggling the draw tool button. The tool then validated the shape based on the selected type. Some checks include:
+1. Copy the [sample](../blob/dev/.env.template) into a new `.env` file and populate the values. Some defaults are already assigned to the docker-compose.
+2. In your CLI, run `make docker` or `docker-compose -f docker-compose.local.yml watch` from the root folder
 
-  - Minimum number of coordinates
-  - No intersecting sections
-  - Minimum area covered by the shape
+## Connecting to the Database
 
-- **Shape Editing:** Users can edit shapes while on the go my simply selecting the shape on the map. They can adjust points or add new ones.
+3. Login to PGAdmin from [localhost:5050](localhost:5050) and login with the default values user: `admin@invasives.com`, pwd: `admin`.
+4. Create a database connection by going to `Object Explorer` -> *right-click* `Servers` -> `Register` -> `Server`.
 
-- **Linestring Buffering:** For Linestrings, a post-drawing prompt allows users to add a buffer margin, converting the Linestring into a Polygon
+Fill out the Registration page, as follows
 
-## Developing
+<img width="450" alt="General Settings" src="https://github.com/user-attachments/assets/2dd358fc-703c-42f2-9678-a4cce128d1c3" >
 
-The GPS Draw Tool branches across multiple files, and makes use of in-house tools such as the prompt and alert systems to pass information around
+*[ Fig 2. General Settings]*
 
-### State
 
-The GeoTracking tool is managed by the Activity `track_me_draw_geo` state object. It contains the following values:
+<img width="450" alt="Connection settings" src="https://github.com/user-attachments/assets/8b13705e-fc60-4aaa-b026-2aa7a7e02dd0" >
 
-```ts
-{
-  track_me_draw_geo: {
-    isTracking: boolean;
-    type: GeoShapes | null;
-    drawingShape: boolean;
-  };
-}
-```
+*[ Fig 3. Connection Settings ]*
 
-The draw tool can be started by making a dispatch to redux with
-The GeoTracking tools are scoped to the static [GeoTracking class](../blob/dev/app/src/state/actions/geotracking/GeoTracking.ts) to give an Object Oriented approach
+You should now be connected to your database. If issues persist, cross reference your `.env` file.
 
-```ts
-  dispatch(GeoTracking.start(input as GeoShapes))
-```
+## Settings up your App Access
 
-And stopped with
+1. From the Server list in PGAdmin, go to `Servers` -> `{Connection Name}` -> `Databases` -> `invasivesbc` -> `tables` -> *right-click* `user_role` -> `View/Edit Data` -> `All Rows`
+2. Find the row with `role_id: 18`, change its value to an unused value and save.
+3. Find role_description `Master Administrator` change its `role_id` to `18` and save.
+4. Go to [localhost:3000](localhost:3000), sign-in using your IDIR then `Request Access`
 
-```ts
-  dispatch(GeoTracking.stop());
-```
+![image](https://github.com/user-attachments/assets/39d8e804-7d09-424f-8331-aaee13342f38)
 
-### Starting
+*[ Fig 4. Request Access ]*
 
-There are currently two ways a user can start the drawing tool:
+1. Populate the fields and submit your request. 
+2. Return to your PGAdmin instance.
+3. From the table `access_request`, set column `status` to `APPROVED`, save.
 
-- While in an Activity Record, select **"CLICK TO DRAW A GEOMETRY BY TRACING YOUR GPS MOVEMENT"**.
-- Expand the **"Find Me"** button on the Map view, then select **"Track my Path"**.
+<img alt="Status column approved" src="https://github.com/user-attachments/assets/8a162e8e-9c84-4ff3-868e-b0b0a6cecdc3" >
 
-Both actions will result in a prompt modal appearing to collect the user's desired shape to build. Completing this prompt will result in the class being started.
+*[ Fig 5. Status column set to APPROVED ]*
 
-### While Tracking is Occuring
 
-While the GPS Draw tool is active, it will fire requests to `MAP_SET_COORDS` with each GPS update. This Redux handler will validate that the new coordinate has a minimum distance from the last entry in the coordinates array. If the gap is sufficient, the new coordinate will be appended.
+4. Go to table `application_user`, set `activation_status` to `1`, save. 
 
-During the runtime of the GPS draw tool, all shapes are treated as linestrings to avoid handlers throwing errors over shapes not meeting specific criteria. They are cast to their correct shape and handled at end time.
 
-### Ending Tracking
+<img alt="Activation_status column" src="https://github.com/user-attachments/assets/409f2cf3-65c5-4097-becd-4624cecbca88" >
 
-When the user wants to end the tracking process, `GeoTracking.stop()` is called and picked up by its Redux handler.
+*[ Fig 6. activation_status column set to 1 ]*
 
-If the user has 0 coordinates in their array, the tool exits early as if the tracking never occurred.
 
-The handler checks the existing shape created by the user and runs validation on it. With a switch case, specific rules can be added for any applicable shapes being drawn to ensure correctness.
+5. Go to table `user_access`, add a new row with the following values, save.
 
-> For example, a shape is considered invalid (improper) if it has sections that intersect each other.
 
-If there is an error, the handler will fire a prompt alerting the user of the error. At this stage, the user can abandon their progress or go back and edit their shape so that it complies.
+<img alt="Activation_status column" src="https://github.com/user-attachments/assets/78652ffc-4a45-4fe1-86ae-aa19e157f2a8" >
 
-If the shape is a Linestring, a user will be prompted to add a Buffer radius. This buffering is handled by `turf.js`
+*[ Fig 7. New user_access row]*
 
-The `GeoTracking.stop()` event is fired, ending the tracking. `Alerts.create()` is called to notify the user of its conclusion, and finally, the new geometry is passed onto to its final destination: `ACTIVITY_UPDATE_GEO_REQUEST` Where all shapes are handled.
+
+Your Docker containers are now setup and you can continue using the application!
