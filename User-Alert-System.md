@@ -36,3 +36,29 @@ Array elements can contain an optional auto close parameter to be self-resolving
 ![image](https://github.com/user-attachments/assets/09972801-2f9d-42b7-86dd-bc4e12f3152c)
 
 The Modal design is scalable with customization options between Severity and displayed Icons using enumerators. Icons can be expanded on my updating the imports in the controller, and adding values to the Enumerator that defines them.
+
+## Using Alerts
+
+The Alerts Controllers take an object oriented approach through the static [Alerts class](../blob/dev/app/src/state/actions/alerts/Alerts.ts)
+
+You can create a new alert by calling `Alerts.create()` with an `AlertMessage`
+
+```ts
+/**
+ * @type {AlertMessage} AlertMessage
+ * @property {AlertSeverity} severity - Type of alert to display, affects color scheme.
+ * @property {AlertSubjects} subject - Relation of the alert to display, affects displayed Icon.
+ * @property {string} content - Main text body of alert.
+ * @property {string} [title] - Optional Title bar text.
+ * @property {number} [autoclose] - Time in seconds to clear the alert automatically.
+ * @property {string} [id] - Unique ID of Alert Message, auto-populated in handler.
+ */
+interface AlertMessage {
+  severity: AlertSeverity;
+  subject: AlertSubjects;
+  content: string;
+  title?: string;
+  autoClose?: number;
+  id?: string;
+}
+```
