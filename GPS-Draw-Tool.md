@@ -65,25 +65,29 @@ The GPS Draw Tool branches across multiple files, and makes use of in-house tool
 
 ### State
 
-The GPS Draw tool is managed by the Activity `track_me_draw_geo` state object. It contains two props
+The GeoTracking tool is managed by the Activity `track_me_draw_geo` state object. It contains the following values:
 
 ```ts
 {
-  "type": GeoShape, // The shape the user wants to draw
-  "isTracking": boolean // The boolean switch for tracking a user
+  track_me_draw_geo: {
+    isTracking: boolean;
+    type: GeoShapes | null;
+    drawingShape: boolean;
+  };
 }
 ```
 
 The draw tool can be started by making a dispatch to redux with
+The GeoTracking tools are scoped to the static [GeoTracking class](../blob/dev/app/src/state/actions/geotracking/GeoTracking.ts) to give an Object Oriented approach
 
 ```ts
-dispatch({ type: MAP_TOGGLE_TRACK_ME_DRAW_GEO_START, payload: { type: GeoShape } });
+  dispatch(GeoTracking.start(input as GeoShapes))
 ```
 
 And stopped with
 
 ```ts
-dispatch({ type: MAP_TOGGLE_TRACK_ME_DRAW_GEO_STOP });
+  dispatch(GeoTracking.stop());
 ```
 
 ### Starting
@@ -103,7 +107,7 @@ During the runtime of the GPS draw tool, all shapes are treated as linestrings t
 
 ### Ending Tracking
 
-When the user wants to end the tracking process, `MAP_TOGGLE_TRACK_ME_DRAW_GEO_STOP` is called and picked up by its Redux handler.
+When the user wants to end the tracking process, `GeoTracking.stop()` is called and picked up by its Redux handler.
 
 If the user has 0 coordinates in their array, the tool exits early as if the tracking never occurred.
 
@@ -115,4 +119,4 @@ If there is an error, the handler will fire a prompt alerting the user of the er
 
 If the shape is a Linestring, a user will be prompted to add a Buffer radius. This buffering is handled by `turf.js`
 
-The `MAP_TOGGLE_TRACK_ME_DRAW_GEO_CLOSE` event is fired, ending the tracking. `NEW_ALERT` is called to notify the user of its conclusion, and finally, the new geometry is passed onto to its final destination: `ACTIVITY_UPDATE_GEO_REQUEST` Where all shapes are handled.
+The `GeoTracking.stop()` event is fired, ending the tracking. `Alerts.create()` is called to notify the user of its conclusion, and finally, the new geometry is passed onto to its final destination: `ACTIVITY_UPDATE_GEO_REQUEST` Where all shapes are handled.
