@@ -68,6 +68,11 @@ The GPS Draw Tool branches across multiple files, and makes use of in-house tool
 The GeoTracking tool is managed by the Activity `track_me_draw_geo` state object. It contains the following values:
 
 ```ts
+/**
+ * @property { boolean } isTracking User is actively being tracked and followed, we are in drawing mode
+ * @property { GeoShapes | null } type Shape being drawn, different shapes follow different end routines (Linestrings will buffer, Points need a radius, etc)
+ * @property { boolean } drawingShape Markers are placed on the map according to user movements. Users can flip this boolean to 'Pause'.
+ */
 {
   track_me_draw_geo: {
     isTracking: boolean;
