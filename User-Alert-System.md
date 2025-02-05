@@ -1,5 +1,5 @@
 # Prompt System
-The alert system was made to overhaul the MUI `Snackbar` system that has limitations by way of displaying on item. The solution boasts a versatile fix for customizing information while displaying Toasts
+The alert system was made to overhaul the MUI `Snackbar` systems limitations of overlapping each other and being confined to the `Overlay` component. Using this Alert system we can display an overlay over the application and multiple alerts.
 
 ## Table of Contents
 
@@ -41,7 +41,7 @@ The Modal design is scalable with customization options between Severity and dis
 
 The Alerts Controllers take an object oriented approach through the static [Alerts class](../blob/dev/app/src/state/actions/alerts/Alerts.ts)
 
-You can create a new alert by calling `Alerts.create()` with an `AlertMessage`
+You can create a new alert by dispatching `Alerts.create()` with an `AlertMessage` argument.
 
 ```ts
 /**
