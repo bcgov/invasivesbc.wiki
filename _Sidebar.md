@@ -8,6 +8,7 @@
 
 ## App Caching Mechanisms
 - [Overview](Caching-Overview)
+- [Whats Cached](Whats-being-cached)
 
 ## Developer Tools:
 
